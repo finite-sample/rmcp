@@ -6,23 +6,23 @@
 [![Documentation](https://github.com/finite-sample/rmcp/actions/workflows/docs.yml/badge.svg)](https://finite-sample.github.io/rmcp/)
 [![License](https://img.shields.io/github/license/finite-sample/rmcp)](https://github.com/finite-sample/rmcp/blob/main/LICENSE)
 
-**Turn conversations into comprehensive statistical analysis** - A Model Context Protocol (MCP) server with statistical tools, an optional study analysis route, and **429 R packages** from systematic CRAN task views. RMCP enables AI assistants to perform sophisticated statistical modeling, econometric analysis, machine learning, time series analysis, and data science tasks through natural conversation.
+RMCP is a Model Context Protocol (MCP) server that lets AI assistants run statistical analyses in R. Use it to summarize a table, fit a regression, or forecast a time series. Run it locally over standard input and output (stdio) or connect to a [hosted server](#http-server-integration-claude-web) with a bearer token.
 
-## 🚀 Quick Start (30 seconds)
+## Run your first R analysis locally
 
-### 🌐 **Try the Live Server** (No Installation Required)
+Use Python 3.13 or newer and R 4.4 or newer. Make sure your MCP client can find both `Rscript` and `rmcp` on its path. This example uses four R packages and needs no API token for RMCP.
 
-**MCP Endpoint**: `https://rmcp-server-394229601724.us-central1.run.app/mcp` (bearer token required)
-**Health Check**: `https://rmcp-server-394229601724.us-central1.run.app/health`
-
-### 🖥️ **Or Install Locally**
-
-```bash
-pip install rmcp
-rmcp start
+```sh
+python -m pip install rmcp
+Rscript -e 'install.packages(c("jsonlite", "dplyr", "knitr", "broom"), repos = "https://cloud.r-project.org")'
+rmcp list-capabilities
 ```
 
-That's it! RMCP is now ready to handle statistical analysis requests via Claude Desktop, Claude web, or any MCP client.
+Look for `summary_stats` in the tool list. That confirms the tool registered. To check that R can run it, configure your [Claude Desktop](#claude-desktop-integration) or other stdio client to launch `rmcp` with the argument `start`. The client starts the process for you.
+
+> Use RMCP’s summary_stats tool on a table with one column named x containing 2, 4, 6, 8, and 10. Report the count, mean, and sample standard deviation.
+
+Check that the client actually called `summary_stats`. The result for `x` should give `n = 5`, `mean = 6`, and `sd ≈ 3.1623`. Other tools may require [additional R packages](#prerequisites).
 
 **🎯 [Working examples →](https://github.com/finite-sample/rmcp/blob/main/examples/quick_start_guide.md)** | **🔧 [Troubleshooting →](https://github.com/finite-sample/rmcp#-quick-troubleshooting)**
 
