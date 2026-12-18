@@ -1,7 +1,7 @@
 [project]
 name = "rmcp"
 version = "0.12.0"
-description = "Model Context Protocol server bringing R statistical analysis to Claude Desktop and Claude web, over stdio and Streamable HTTP"
+description = "Model Context Protocol (MCP) server that lets AI assistants run statistical analyses in R: regressions, tests, forecasts"
 authors = [{name = "Gaurav Sood"}]
 license = "MIT"
 license-files = ["LICENSE"]
@@ -81,6 +81,7 @@ Homepage = "https://github.com/finite-sample/rmcp"
 Repository = "https://github.com/finite-sample/rmcp"
 Documentation = "https://github.com/finite-sample/rmcp#readme"
 Issues = "https://github.com/finite-sample/rmcp/issues"
+Changelog = "https://github.com/finite-sample/rmcp/blob/main/CHANGELOG.md"
 
 [build-system]
 requires = ["uv_build>=0.12.5,<0.14"]
