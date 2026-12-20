@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Study tools' own errors (`study_changed`, `bundle_too_large`,
+  `result_too_large`) carry the same six fields as studyframe's requirement
+  issues: `code`, `category`, `path`, `message`, `sources` and `remedy`.
+- The 16 MiB study bundle limit is applied while staging the file, so an
+  oversized bundle is no longer copied in full before it is rejected.
+- The server's instructions to clients note that study metadata comes back
+  inline up to 256 KB, rather than as a resource link above 50 KB.
+- The Installation and Quick Start docs pages include the README's current
+  sections again; they pointed at headings the README no longer has.
+
 ## [0.12.0] - 2026-08-17
 
 ### Added

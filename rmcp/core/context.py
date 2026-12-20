@@ -177,13 +177,23 @@ class Context:
         return vfs.validate_read_path(path)
 
     @contextmanager
-    def stage_read_path(self, path: str | Path) -> Iterator[Path]:
-        """Yield a stable authorized path suitable for delegated reads."""
+    def stage_read_path(
+        self, path: str | Path, max_bytes: int | None = None
+    ) -> Iterator[Path]:
+        """Yield a stable authorized path suitable for delegated reads.
+
+        Args:
+            path: The file to read.
+            max_bytes: A per-call size limit, enforced when a VFS is configured.
+
+        Yields:
+            The staged path, or ``path`` itself when no VFS is configured.
+        """
         vfs = getattr(self.lifespan, "vfs", None)
         if vfs is None:
             yield Path(path)
             return
-        with vfs.stage_read_file(path) as staged_path:
+        with vfs.stage_read_file(path, max_bytes=max_bytes) as staged_path:
             yield staged_path
 
     def get_cache_path(self, key: str) -> Path | None:

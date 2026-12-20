@@ -12,14 +12,27 @@ from ..core.context import Context
 from ..r_assets.loader import get_r_script
 from ..r_integration import execute_r_script_async
 from ..registries.tools import tool
-from ..security.vfs import VFS
+from ..security.vfs import VFS, VFSFileTooLargeError
 
 MAX_BUNDLE_BYTES = 16 * 1024 * 1024
 MAX_RESULT_BYTES = 256 * 1024
 
 
 def _error(code: str, message: str) -> dict[str, Any]:
-    return {"ok": False, "issues": [{"code": code, "message": message}]}
+    # Same record shape as study.R's errors and studyframe's requirement issues.
+    return {
+        "ok": False,
+        "issues": [
+            {
+                "code": code,
+                "category": "invalid",
+                "path": "",
+                "message": message,
+                "sources": [],
+                "remedy": "Inspect the study and resolve the reported requirement.",
+            }
+        ],
+    }
 
 
 async def _with_study(
@@ -31,10 +44,11 @@ async def _with_study(
     stage = context.stage_read_path
     if context.lifespan.vfs is None:
         stage = VFS(context.lifespan.allowed_paths, read_only=True).stage_read_file
-    with stage(file_path) as path:
-        with path.open("rb") as stream:
-            content = stream.read(MAX_BUNDLE_BYTES + 1)
-    if len(content) > MAX_BUNDLE_BYTES:
+    try:
+        # The limit goes to staging so an oversized file is never copied whole.
+        with stage(file_path, max_bytes=MAX_BUNDLE_BYTES) as path:
+            content = path.read_bytes()
+    except VFSFileTooLargeError:
         return _error(
             "bundle_too_large", "Bundle exceeds the 16 MiB compressed size limit."
         )
