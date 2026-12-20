@@ -1,6 +1,6 @@
 [project]
 name = "rmcp"
-version = "0.12.0"
+version = "0.13.0"
 description = "Model Context Protocol (MCP) server that lets AI assistants run statistical analyses in R: regressions, tests, forecasts"
 authors = [{name = "Gaurav Sood"}]
 license = "MIT"

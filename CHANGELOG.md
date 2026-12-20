@@ -7,17 +7,51 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-19
+
+### Added
+
+- Optional study tools: `inspect_study`, `check_study_analysis` and
+  `run_study_analysis` read an R studyframe bundle and analyze it with its
+  declared design: numeric survey means and randomized effects with complete
+  outcomes with studyframe 0.3.0, and explicitly model-based regressions with
+  a studyframe build that exports `regression_request()` (not 0.3.0; the tools
+  say so). Unsupported requests return issues rather than switching
+  estimators. A study reference is the file's path and SHA-256; analysis
+  refuses a file whose bytes changed. Bundles are capped at 16 MiB (or the
+  server's file limit, if lower), enforced while staging, and metadata
+  responses at 256 KiB, returned inline. The tools' own errors use
+  studyframe's issue fields (`code`, `category`, `path`, `message`,
+  `sources`, `remedy`). The tools
+  need R `studyframe` 0.3.0 and `arrow` on the execution host; the other
+  tools work without them. See `docs/studies.md`.
+- A guide to verifying a local R analysis from an MCP client.
+
+### Changed
+
+- Requires Python 3.13 or later; 0.12.0 supported 3.11. Python 3.11 and 3.12
+  users should stay on 0.12.0.
+- Raises dependency minimums to releases that install on Python 3.13
+  (jsonschema 4.20.0, psutil 5.9.4; httpx 0.25.1, pandas 2.2.3 and
+  openpyxl 3.0.4 in the `http` and `all` extras).
+- The PyPI description now says what the server does, and the author entry no
+  longer lists an email address.
+- Internal: one R-runner setup, failure report and missing-package message for
+  the sync and async runners; one list of blocked R patterns; one pagination
+  function for the tool, prompt and resource registries.
+
 ### Fixed
 
-- Study tools' own errors (`study_changed`, `bundle_too_large`,
-  `result_too_large`) carry the same six fields as studyframe's requirement
-  issues: `code`, `category`, `path`, `message`, `sources` and `remedy`.
-- The 16 MiB study bundle limit is applied while staging the file, so an
-  oversized bundle is no longer copied in full before it is rejected.
-- The server's instructions to clients note that study metadata comes back
-  inline up to 256 KB, rather than as a resource link above 50 KB.
-- The Installation and Quick Start docs pages include the README's current
-  sections again; they pointed at headings the README no longer has.
+- All 48 existing R-backed tools now forward the request context to the R
+  runner; 36 did not. Scripts that emit progress messages can now deliver
+  them through any tool (three bundled scripts emit them today).
+- A slow client no longer breaks an R calculation: progress messages are
+  queued (up to 256, oldest dropped first) and delivered alongside the run,
+  with up to five seconds to finish delivery after R exits. Under 0.12.0 a
+  client slower than the timeout could raise `ProcessLookupError`. Progress
+  lines no longer appear in captured R error output.
+- The Streamlit example no longer names a retired Claude model and reads
+  replies that begin with a thinking block.
 
 ## [0.12.0] - 2026-08-17
 
