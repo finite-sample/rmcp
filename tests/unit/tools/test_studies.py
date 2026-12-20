@@ -11,7 +11,7 @@ from rmcp.core.schemas import SchemaError, validate_schema
 from rmcp.core.sdk_adapter import build_sdk_server
 from rmcp.core.server import create_server
 from rmcp.registries.tools import register_tool_functions
-from rmcp.security.vfs import VFS, VFSError
+from rmcp.security.vfs import VFS, VFSError, VFSFileTooLargeError
 from rmcp.tools import studies
 
 from tests.unit.core.test_sdk_adapter import create_connected_server_and_client_session
@@ -66,6 +66,15 @@ async def test_changed_content_or_hash_is_rejected_before_r(
         ref["sha256"] = "0" * 64
     rejected = await action(study_context, {"study_ref": ref, "analysis": ANALYSIS})
     assert rejected["issues"][0]["code"] == "study_changed"
+    # Route errors carry the same record shape as studyframe's issues.
+    assert set(rejected["issues"][0]) == {
+        "code",
+        "category",
+        "path",
+        "message",
+        "sources",
+        "remedy",
+    }
     assert "estimate" not in rejected
     bridge.assert_not_awaited()
 
@@ -131,8 +140,18 @@ async def test_bundle_size_limit_precedes_r(
         if action is studies.inspect_study
         else {"study_ref": reference(source), "analysis": ANALYSIS}
     )
+    staged_limits = []
+    stage = VFS.stage_read_file
+
+    def recording_stage(self, path, max_bytes=None):
+        staged_limits.append(max_bytes)
+        return stage(self, path, max_bytes=max_bytes)
+
+    monkeypatch.setattr(VFS, "stage_read_file", recording_stage)
     rejected = await action(study_context, params)
     assert rejected["issues"][0]["code"] == "bundle_too_large"
+    # The study limit reaches staging, so an oversized file is not copied.
+    assert staged_limits == [2]
     bridge.assert_not_awaited()
 
 
@@ -373,3 +392,14 @@ async def test_reference_reuse_over_http_requests(bridge, tmp_path, stateless):
             if ref is None:
                 ref = result["study_ref"]
             assert result["study_ref"] == ref
+
+
+def test_staging_stops_at_a_per_call_limit(tmp_path):
+    source = tmp_path / "big.csv"
+    source.write_bytes(b"x" * 4096)
+    vfs = VFS([tmp_path], read_only=True)
+    with pytest.raises(VFSFileTooLargeError):
+        with vfs.stage_read_file(source, max_bytes=1024):
+            pass
+    with vfs.stage_read_file(source) as staged:
+        assert staged.read_bytes() == source.read_bytes()

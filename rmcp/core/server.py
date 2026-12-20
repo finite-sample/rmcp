@@ -86,7 +86,7 @@ Two ways in:
 Behavior worth knowing before you call:
 - R packages are restricted to an allowlist. Loading anything outside it fails; call list_allowed_r_packages to check, or approve_r_package to permit one.
 - File writes, package installs, and system calls from execute_r_analysis are blocked until approved. When a result reports approval_required, call approve_operation and retry.
-- Results over 1000 rows or 50KB are returned as a resource_link (rmcp://data/...) instead of inline; read that URI for the payload.
+- Results over 1000 rows or 50KB are returned as a resource_link (rmcp://data/...) instead of inline; read that URI for the payload. Study tools are the exception: their metadata comes back inline, up to 256 KB.
 - Plotting tools return base64-encoded PNGs as image content.
 """
 

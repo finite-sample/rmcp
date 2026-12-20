@@ -30,6 +30,10 @@ class VFSError(Exception):
     pass
 
 
+class VFSFileTooLargeError(VFSError):
+    """A file exceeds the size limit for the read."""
+
+
 class VFS:
     """
     Virtual File System with security controls.
@@ -127,14 +131,34 @@ class VFS:
         return resolved
 
     @contextmanager
-    def stage_read_file(self, path: str | Path) -> Iterator[Path]:
+    def stage_read_file(
+        self, path: str | Path, max_bytes: int | None = None
+    ) -> Iterator[Path]:
         """Yield a private snapshot of an authorized file for a subprocess.
 
         POSIX paths are opened component-by-component without following
         symlinks. Windows paths are authorized from the final kernel-resolved
         handle. The subprocess receives only the snapshot, so later renames or
         path swaps cannot redirect its read outside the VFS.
+
+        Args:
+            path: The file to stage.
+            max_bytes: A tighter size limit for this call; the configured VFS
+                limit still applies when it is smaller.
+
+        Yields:
+            The path of the private snapshot, removed afterward.
+
+        Raises:
+            VFSError: If the path is remote, unauthorized or not a regular file.
+            VFSFileTooLargeError: If the file exceeds the size limit; nothing
+                beyond the limit is copied.
         """
+        limit = (
+            self.max_file_size
+            if max_bytes is None
+            else min(self.max_file_size, max_bytes)
+        )
         if str(path).lower().startswith(("http://", "https://")):
             raise VFSError(
                 "Remote URL access is not permitted by the VFS; download the file "
@@ -192,10 +216,10 @@ class VFS:
                 file_stat = os.fstat(file_fd)
                 if not stat.S_ISREG(file_stat.st_mode):
                     raise VFSError(f"Not a regular file: {resolved}")
-                if file_stat.st_size > self.max_file_size:
-                    raise VFSError(
+                if file_stat.st_size > limit:
+                    raise VFSFileTooLargeError(
                         f"File too large: {resolved} "
-                        f"({file_stat.st_size} bytes, max {self.max_file_size})"
+                        f"({file_stat.st_size} bytes, max {limit})"
                     )
 
                 with tempfile.NamedTemporaryFile(
@@ -204,14 +228,12 @@ class VFS:
                     staged_path = Path(staged.name)
                     with os.fdopen(os.dup(file_fd), "rb") as source:
                         copied = 0
-                        while chunk := source.read(
-                            min(1024 * 1024, self.max_file_size + 1)
-                        ):
+                        while chunk := source.read(min(1024 * 1024, limit + 1)):
                             copied += len(chunk)
-                            if copied > self.max_file_size:
-                                raise VFSError(
+                            if copied > limit:
+                                raise VFSFileTooLargeError(
                                     f"File too large: {resolved} "
-                                    f"(more than {self.max_file_size} bytes)"
+                                    f"(more than {limit} bytes)"
                                 )
                             staged.write(chunk)
 

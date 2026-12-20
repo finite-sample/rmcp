@@ -3,7 +3,7 @@
 ## Setup
 
 ```{include} ../README.md
-:start-after: "## 🚀 Quick Start (30 seconds)"
+:start-after: "## Run your first R analysis locally"
 :end-before: "## ✨ What Can RMCP Do?"
 ```
 

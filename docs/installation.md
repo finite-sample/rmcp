@@ -1,8 +1,8 @@
 # Installation
 
 ```{include} ../README.md
-:start-after: "### 🖥️ **Or Install Locally**"
-:end-before: "## ✨ What Can RMCP Do?"
+:start-after: "## 📦 Installation"
+:end-before: "### Claude Desktop Integration"
 ```
 
 ## Development Installation
