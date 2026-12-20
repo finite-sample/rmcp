@@ -33,6 +33,11 @@ class VFSError(Exception):
 class VFSFileTooLargeError(VFSError):
     """A file exceeds the size limit for the read."""
 
+    def __init__(self, message: str, limit: int) -> None:
+        """Record the limit that applied, in bytes."""
+        super().__init__(message)
+        self.limit = limit
+
 
 class VFS:
     """
@@ -219,7 +224,8 @@ class VFS:
                 if file_stat.st_size > limit:
                     raise VFSFileTooLargeError(
                         f"File too large: {resolved} "
-                        f"({file_stat.st_size} bytes, max {limit})"
+                        f"({file_stat.st_size} bytes, max {limit})",
+                        limit,
                     )
 
                 with tempfile.NamedTemporaryFile(
@@ -233,7 +239,8 @@ class VFS:
                             if copied > limit:
                                 raise VFSFileTooLargeError(
                                     f"File too large: {resolved} "
-                                    f"(more than {limit} bytes)"
+                                    f"(more than {limit} bytes)",
+                                    limit,
                                 )
                             staged.write(chunk)
 

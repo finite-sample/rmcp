@@ -403,3 +403,16 @@ def test_staging_stops_at_a_per_call_limit(tmp_path):
             pass
     with vfs.stage_read_file(source) as staged:
         assert staged.read_bytes() == source.read_bytes()
+
+
+async def test_size_error_names_the_limit_that_applied(bridge, tmp_path):
+    # A server file limit tighter than 16 MiB must not be reported as 16 MiB.
+    source = tmp_path / "study.studyframe"
+    source.write_bytes(b"x" * 4096)
+    state = LifespanState(vfs=VFS([tmp_path], max_file_size=1024))
+    context = Context.create("study-test", "tools/call", state)
+    rejected = await studies.inspect_study(context, {"file_path": str(source)})
+    issue = rejected["issues"][0]
+    assert issue["code"] == "bundle_too_large"
+    assert "1,024-byte" in issue["message"]
+    bridge.assert_not_awaited()

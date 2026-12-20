@@ -48,9 +48,11 @@ async def _with_study(
         # The limit goes to staging so an oversized file is never copied whole.
         with stage(file_path, max_bytes=MAX_BUNDLE_BYTES) as path:
             content = path.read_bytes()
-    except VFSFileTooLargeError:
+    except VFSFileTooLargeError as exc:
+        # The server's own file limit can be tighter than the study limit.
         return _error(
-            "bundle_too_large", "Bundle exceeds the 16 MiB compressed size limit."
+            "bundle_too_large",
+            f"Bundle exceeds the {exc.limit:,}-byte size limit for this server.",
         )
     digest = hashlib.sha256(content).hexdigest()
     if action != "inspect" and digest != reference["sha256"]:
@@ -186,7 +188,7 @@ async def inspect_study(context: Context, params: dict[str, Any]) -> dict[str, A
     input_schema=_ANALYSIS_INPUT,
     output_schema=_OUTPUT,
     cache_large_results=False,
-    description="Check a mean, effect, or model-based regression request through studyframe without fitting an estimator. Returns structured requirements and evidence references. Effect inference requires a complete randomized-roster declaration; regression requires an explicit target and model assumptions. Passing checks validate supplied declarations, not scientific truth. Unsupported requests never fall back to generic tools.",
+    description="Check a mean, effect, or model-based regression request through studyframe without fitting an estimator. Regression needs a studyframe build exporting regression_request() (not the 0.3.0 release); without it the check returns an unsupported_studyframe issue. Returns structured requirements and evidence references. Effect inference requires a complete randomized-roster declaration; regression requires an explicit target and model assumptions. Passing checks validate supplied declarations, not scientific truth. Unsupported requests never fall back to generic tools.",
 )
 async def check_study_analysis(
     context: Context, params: dict[str, Any]
@@ -200,7 +202,7 @@ async def check_study_analysis(
     input_schema=_ANALYSIS_INPUT,
     output_schema=_OUTPUT,
     cache_large_results=False,
-    description="Run a mean, effect, or explicitly model-based regression through R studyframe and return inference plus provenance. Mean requires a named weight; effect requires a named assignment and attributed complete-roster declaration. Regression declares its target and assumptions and makes no implicit causal or population claim. Every run reauthorizes the file, verifies its SHA-256, and validates the analysis anew. No generic-estimator fallback.",
+    description="Run a mean, effect, or explicitly model-based regression through R studyframe and return inference plus provenance. Regression needs a studyframe build exporting regression_request() (not the 0.3.0 release). Mean requires a named weight; effect requires a named assignment and attributed complete-roster declaration. Regression declares its target and assumptions and makes no implicit causal or population claim. Every run reauthorizes the file, verifies its SHA-256, and validates the analysis anew. No generic-estimator fallback.",
 )
 async def run_study_analysis(
     context: Context, params: dict[str, Any]
