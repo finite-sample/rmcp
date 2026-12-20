@@ -45,7 +45,7 @@ uv pip install rmcp
 
 **Solution**: Use Docker for guaranteed R environment:
 ```bash
-docker build -f docker/Dockerfile --target development -t rmcp-dev .
+docker build -f Dockerfile --target development -t rmcp-dev .
 docker run -v $(pwd):/workspace -it rmcp-dev bash
 ```
 
