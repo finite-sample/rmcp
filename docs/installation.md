@@ -1,5 +1,7 @@
 # Installation
 
+## Install from PyPI
+
 ```{include} ../README.md
 :start-after: "## 📦 Installation"
 :end-before: "### Claude Desktop Integration"
@@ -20,7 +22,7 @@ uv sync --group dev
 Use the pre-built Docker image for a complete R + Python environment:
 
 ```bash
-docker build -f docker/Dockerfile --target development -t rmcp-dev .
+docker build -f Dockerfile --target development -t rmcp-dev .
 docker run -v $(pwd):/workspace -it rmcp-dev bash
 # Inside container:
 cd /workspace && pip install -e .

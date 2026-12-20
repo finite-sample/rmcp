@@ -119,7 +119,7 @@ pip install rmcp[http]
 # Development installation
 git clone https://github.com/finite-sample/rmcp.git
 cd rmcp
-pip install -e ".[dev]"
+uv sync --group dev
 ```
 
 ### Claude Desktop Integration
@@ -275,7 +275,7 @@ We welcome contributions!
 ```bash
 git clone https://github.com/finite-sample/rmcp.git
 cd rmcp
-pip install -e ".[dev]"
+uv sync --group dev
 
 # Run tests
 uv run pytest tests/

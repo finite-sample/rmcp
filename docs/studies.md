@@ -88,8 +88,11 @@ Categories distinguish missing information, contradictions, analyst choices,
 unsupported methods, and dependencies. Both checking and running use R's shared
 preparation logic; a successful check does not establish scientific assumptions.
 
-Responses contain `ok` and `issues`. On success, analysis responses include the
-estimate, standard error, 95% interval, degrees of freedom, selected declarations,
+Responses from the study route contain `ok` and `issues`. Requests that never
+reach the route come back as ordinary MCP tool errors instead: a path outside
+the allowed roots or a missing file (reported without the path), and an
+analysis that fails the input schema, such as an unknown `kind`. On success,
+analysis responses include the estimate, standard error, 95% interval, degrees of freedom, selected declarations,
 versions, input digest, and assumptions. No observation table or list of current
 row identifiers is returned. Inspection exposes supplied metadata, which can itself
 contain sensitive information; it is not a redaction service.
