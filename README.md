@@ -1,4 +1,6 @@
-# RMCP: Statistical Analysis through Natural Conversation
+<!-- py-canon:title:start -->
+# rmcp: run R statistical analyses from an AI assistant
+<!-- py-canon:title:end -->
 
 [![Python application](https://github.com/finite-sample/rmcp/actions/workflows/ci.yml/badge.svg)](https://github.com/finite-sample/rmcp/actions/workflows/ci.yml)
 [![PyPI version](https://img.shields.io/pypi/v/rmcp.svg)](https://pypi.org/project/rmcp/)

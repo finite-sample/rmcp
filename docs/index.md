@@ -3,7 +3,7 @@
 **Statistical Analysis through Natural Conversation**
 
 ```{include} ../README.md
-:start-after: "# RMCP: Statistical Analysis through Natural Conversation"
+:start-after: "<!-- py-canon:title:end -->"
 :end-before: "### ⚙️ Configuration"
 ```
 
