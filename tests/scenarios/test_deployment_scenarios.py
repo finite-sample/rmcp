@@ -48,7 +48,7 @@ def _ensure_production_image():
         result = subprocess.run(["docker", "info"], capture_output=True, timeout=10)
         if result.returncode != 0:
             unavailable("Docker daemon not accessible")
-    except (subprocess.TimeoutExpired, FileNotFoundError):
+    except subprocess.TimeoutExpired, FileNotFoundError:
         unavailable("Docker not accessible")
 
     # Use environment variable if explicitly set (for CI/custom scenarios)
@@ -265,7 +265,7 @@ def _check_docker_available():
         if result.returncode != 0:
             pytest.skip("Docker daemon not accessible")
 
-    except (subprocess.TimeoutExpired, FileNotFoundError):
+    except subprocess.TimeoutExpired, FileNotFoundError:
         pytest.skip("Docker not accessible")
 
 
@@ -281,7 +281,7 @@ class TestDockerWorkflowValidation:
             )
             if result.returncode != 0:
                 pytest.skip("Docker not available")
-        except (subprocess.TimeoutExpired, FileNotFoundError):
+        except subprocess.TimeoutExpired, FileNotFoundError:
             pytest.skip("Docker not installed or not accessible")
 
     def test_docker_basic_functionality(self, production_docker_image):

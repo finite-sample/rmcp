@@ -6,8 +6,7 @@ Tests that require R execution have been moved to integration tests.
 
 from __future__ import annotations
 
-from collections.abc import Awaitable, Callable
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import pytest
 from rmcp.core.server import create_server
@@ -17,6 +16,9 @@ from rmcp.tools.helpers import suggest_fix
 from rmcp.tools.regression import linear_model
 
 from tests.utils import extract_json_content, extract_text_summary
+
+if TYPE_CHECKING:
+    from collections.abc import Awaitable, Callable
 
 
 async def _call_tool(

@@ -15,15 +15,17 @@ import uuid
 from collections import OrderedDict
 from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass
-from typing import Any, Protocol
+from typing import TYPE_CHECKING, Any, Protocol
 
-from ..core.context import Context
 from ..core.schemas import SchemaError, validate_schema
 from ..exceptions import RExecutionError as DomainRExecutionError
 from ..logging_config import get_logger
 from ..r_integration import RExecutionError
 from ..security.vfs import VFSError
 from ._pagination import paginate_items
+
+if TYPE_CHECKING:
+    from ..core.context import Context
 
 # structlog rather than stdlib: this module logs keyword fields (tool,
 # duration_ms) that stdlib logging would drop.

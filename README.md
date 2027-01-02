@@ -12,7 +12,7 @@ RMCP is a Model Context Protocol (MCP) server that lets AI assistants run statis
 
 ## Run your first R analysis locally
 
-Use Python 3.13 or newer and R 4.4 or newer. Make sure your MCP client can find both `Rscript` and `rmcp` on its path. This example uses four R packages and needs no API token for RMCP.
+Use Python 3.14 or newer and R 4.4 or newer. Make sure your MCP client can find both `Rscript` and `rmcp` on its path. This example uses four R packages and needs no API token for RMCP.
 
 ```sh
 python -m pip install rmcp
@@ -91,7 +91,7 @@ The study route requires the collection-context R studyframe package and its sel
 backends on the execution host.
 
 ### Prerequisites
-- **Python 3.13+**
+- **Python 3.14+**
 - **R 4.4.0+** with **comprehensive package ecosystem**: RMCP uses a systematic 429-package whitelist from CRAN task views organized into 19+ categories:
 
 ```r

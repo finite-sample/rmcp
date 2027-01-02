@@ -16,10 +16,12 @@ These tools enhance the AI assistant's ability to provide context-aware
 statistical analysis recommendations and data manipulation suggestions.
 """
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-from ..core.context import Context
 from ..registries.tools import tool
+
+if TYPE_CHECKING:
+    from ..core.context import Context
 
 
 @tool(

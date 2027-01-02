@@ -1,7 +1,9 @@
 """Exception classes for R execution and MCP protocol errors."""
 
-from collections.abc import Sequence
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 
 class RMCPError(Exception):
@@ -108,7 +110,7 @@ class RExecutionErrorGroup(ExceptionGroup):
         cls,
         errors: list[RExecutionError],
         context: str = "Multiple R execution failures",
-    ) -> "RExecutionErrorGroup":
+    ) -> RExecutionErrorGroup:
         """Create an error group from multiple R execution errors."""
         return cls(context, errors)
 
@@ -117,7 +119,7 @@ class RExecutionErrorGroup(ExceptionGroup):
         cls,
         package_errors: list[RPackageError],
         context: str = "Multiple R package errors",
-    ) -> "RExecutionErrorGroup":
+    ) -> RExecutionErrorGroup:
         """Create an error group from multiple package errors."""
         return cls(context, package_errors)
 
