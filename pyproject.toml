@@ -86,7 +86,7 @@ Issues = "https://github.com/finite-sample/rmcp/issues"
 Changelog = "https://github.com/finite-sample/rmcp/blob/main/CHANGELOG.md"
 
 [build-system]
-requires = ["uv_build>=0.12.5,<0.15"]
+requires = ["uv_build>=0.13.15,<0.15"]
 build-backend = "uv_build"
 
 [tool.uv.build-backend]
