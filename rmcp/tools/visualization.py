@@ -11,6 +11,24 @@ from ..r_integration import execute_r_script_with_image_async
 from ..registries.tools import tool
 
 
+def _plot_options() -> dict[str, Any]:
+    """Return independent schema properties for plots with an 800 × 600 default."""
+    return {
+        "title": {"type": "string"},
+        "file_path": {
+            "type": "string",
+            "description": "Optional: Save plot to this file",
+        },
+        "return_image": {
+            "type": "boolean",
+            "default": True,
+            "description": "Return image data for inline display",
+        },
+        "width": {"type": "integer", "minimum": 100, "default": 800},
+        "height": {"type": "integer", "minimum": 100, "default": 600},
+    }
+
+
 def _image_output_properties() -> dict[str, Any]:
     """Output properties for the image every plotting tool can return."""
     return {
@@ -57,18 +75,7 @@ async def _render_plot(
             "x": {"type": "string"},
             "y": {"type": "string"},
             "group": {"type": ["string", "null"], "default": None},
-            "title": {"type": "string"},
-            "file_path": {
-                "type": "string",
-                "description": "Optional: Save plot to this file",
-            },
-            "return_image": {
-                "type": "boolean",
-                "default": True,
-                "description": "Return image data for inline display",
-            },
-            "width": {"type": "integer", "minimum": 100, "default": 800},
-            "height": {"type": "integer", "minimum": 100, "default": 600},
+            **_plot_options(),
         },
         "required": ["data", "x", "y"],
     },
@@ -137,18 +144,7 @@ async def scatter_plot(context, params) -> dict[str, Any]:
             "variable": {"type": "string"},
             "group": {"type": ["string", "null"], "default": None},
             "bins": {"type": "integer", "minimum": 5, "maximum": 100, "default": 30},
-            "title": {"type": "string"},
-            "file_path": {
-                "type": "string",
-                "description": "Optional: Save plot to this file",
-            },
-            "return_image": {
-                "type": "boolean",
-                "default": True,
-                "description": "Return image data for inline display",
-            },
-            "width": {"type": "integer", "minimum": 100, "default": 800},
-            "height": {"type": "integer", "minimum": 100, "default": 600},
+            **_plot_options(),
         },
         "required": ["data", "variable"],
     },
@@ -218,18 +214,7 @@ async def histogram(context, params) -> dict[str, Any]:
             "data": table_schema(),
             "variable": {"type": "string"},
             "group": {"type": ["string", "null"], "default": None},
-            "title": {"type": "string"},
-            "file_path": {
-                "type": "string",
-                "description": "Optional: Save plot to this file",
-            },
-            "return_image": {
-                "type": "boolean",
-                "default": True,
-                "description": "Return image data for inline display",
-            },
-            "width": {"type": "integer", "minimum": 100, "default": 800},
-            "height": {"type": "integer", "minimum": 100, "default": 600},
+            **_plot_options(),
         },
         "required": ["data", "variable"],
     },

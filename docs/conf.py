@@ -1,58 +1,9 @@
-# Configuration file for the Sphinx documentation builder.
-#
-# For the full list of built-in configuration values, see the documentation:
-# https://www.sphinx-doc.org/en/master/usage/configuration.html
+"""RMCP documentation uses py-canon with additional R and CLI reference options."""
 
-import os
-import sys
+from py_canon.sphinx import configure
 
-# -- Project information -----------------------------------------------------
-# https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
-
-project = "RMCP"
-copyright = "2024, Gaurav Sood"
-author = "Gaurav Sood"
-
-# Get version from package
-sys.path.insert(0, os.path.abspath(".."))
-try:
-    from rmcp.version import get_version
-
-    version = get_version()
-    release = get_version()
-except ImportError:
-    # Fallback if package not available
-    version = "0.7.0"
-    release = "0.7.0"
-
-# -- General configuration ---------------------------------------------------
-# https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration
-
-extensions = [
-    "sphinx.ext.autodoc",
-    "sphinx.ext.autosummary",
-    "sphinx.ext.viewcode",
-    "sphinx.ext.napoleon",
-    "sphinx.ext.intersphinx",
-    "sphinx.ext.autosectionlabel",
-    "myst_parser",
-]
-
-templates_path = ["_templates"]
-exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]
-
-# Source file parsers
-source_suffix = {
-    ".rst": "restructuredtext",
-    ".md": "markdown",
-}
-
-# -- Options for HTML output -------------------------------------------------
-# https://www.sphinx-doc.org/en/master/usage/configuration.html#options-for-html-output
-
-html_theme = "furo"
-html_static_path = []
-html_title = f"RMCP {version} Documentation"
+configure(globals())
+globals()["extensions"].append("sphinx.ext.autosectionlabel")
 
 # Theme options for Furo
 html_theme_options = {

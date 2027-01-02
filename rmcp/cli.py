@@ -32,6 +32,31 @@ from .transport.sdk import run_stdio, run_streamable_http
 logger = get_logger(__name__)
 
 
+def _report_r_version(*, log_as_error: bool) -> None:
+    """Report R compatibility without preventing the server from starting."""
+    from .r_integration import check_r_version
+
+    report = logger.error if log_as_error else logger.warning
+    try:
+        compatible, version = check_r_version()
+        logger.info(f"R version check: {version}")
+        if not compatible:
+            report(
+                "RMCP requires R 4.4.0 or higher for full compatibility. "
+                "Some features may not work correctly with older R versions. "
+                "Please upgrade R to 4.4.0+ for best experience."
+            )
+    except Exception as exc:
+        report(f"R version check failed: {exc}")
+        detail = (
+            "" if log_as_error else "Server will start but R-dependent tools may fail. "
+        )
+        report(
+            f"R may not be properly installed. {detail}"
+            "Please ensure R 4.4.0+ is installed and available in PATH."
+        )
+
+
 @click.group()
 @click.version_option(version=__version__)
 @click.option(
@@ -95,24 +120,7 @@ def start(ctx, log_level: str):
             "Windows platform detected - using Windows-compatible stdio transport"
         )
     try:
-        # Check R version compatibility (but don't fail if R check fails)
-        from .r_integration import check_r_version
-
-        try:
-            is_compatible, version_string = check_r_version()
-            logger.info(f"R version check: {version_string}")
-            if not is_compatible:
-                logger.warning(
-                    "RMCP requires R 4.4.0 or higher for full compatibility. "
-                    "Some features may not work correctly with older R versions. "
-                    "Please upgrade R to 4.4.0+ for best experience."
-                )
-        except Exception as e:
-            logger.warning(f"R version check failed: {e}")
-            logger.warning(
-                "R may not be properly installed. Server will start but R-dependent tools may fail. "
-                "Please ensure R 4.4.0+ is installed and available in PATH."
-            )
+        _report_r_version(log_as_error=False)
 
         # Create and configure server
         logger.info("Creating MCP server...")
@@ -192,23 +200,7 @@ def serve(
     configure_structured_logging(level=log_level, enable_console=True)
     logger.info(f"Starting RMCP MCP Server v{__version__}")
     try:
-        # Check R version compatibility
-        from .r_integration import check_r_version
-
-        try:
-            is_compatible, version_string = check_r_version()
-            logger.info(f"R version check: {version_string}")
-            if not is_compatible:
-                logger.error(
-                    "RMCP requires R 4.4.0 or higher for full compatibility. "
-                    "Some features may not work correctly with older R versions. "
-                    "Please upgrade R to 4.4.0+ for best experience."
-                )
-        except Exception as e:
-            logger.error(f"R version check failed: {e}")
-            logger.error(
-                "R may not be properly installed. Please ensure R 4.4.0+ is installed and available in PATH."
-            )
+        _report_r_version(log_as_error=True)
 
         # Load configuration
         config = _load_config(config_file) if config_file else {}

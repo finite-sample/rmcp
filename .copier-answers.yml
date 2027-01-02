@@ -1,0 +1,28 @@
+# Managed by copier — records template version for `copier update`. Do not edit.
+_commit: v1.10.0
+_src_path: gh:gojiplus/py-canon
+author_email: ''
+author_name: Gaurav Sood
+coverage_floor: 0
+default_branch: main
+description: 'Model Context Protocol (MCP) server that lets AI assistants run statistical
+    analyses in R: regressions, tests, forecasts'
+keywords:
+- mcp
+- r
+- statistics
+- econometrics
+- model-context-protocol
+- data-analysis
+- http
+- fastapi
+- sse
+- configuration
+- claude-web
+- connector
+- anthropic
+needs_cli: true
+org: finite-sample
+package_name: rmcp
+project_name: rmcp
+topic_classifier: 'Topic :: Scientific/Engineering :: Information Analysis'

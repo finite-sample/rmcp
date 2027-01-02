@@ -65,7 +65,8 @@ dev = [
 ]
 docs = [
     # Documentation build dependencies
-    "sphinx>=5.0.0",
+    "sphinx>=8",
+    "py-canon @ git+https://github.com/gojiplus/py-canon@v1",
     "furo>=2024.0.0",
     "myst-parser>=0.18.0",
     # Additional Sphinx extensions used in conf.py
@@ -80,7 +81,7 @@ rmcp = "rmcp.cli:cli"
 [project.urls]
 Homepage = "https://github.com/finite-sample/rmcp"
 Repository = "https://github.com/finite-sample/rmcp"
-Documentation = "https://github.com/finite-sample/rmcp#readme"
+Documentation = "https://finite-sample.github.io/rmcp/"
 Issues = "https://github.com/finite-sample/rmcp/issues"
 Changelog = "https://github.com/finite-sample/rmcp/blob/main/CHANGELOG.md"
 
@@ -218,12 +219,9 @@ structlog = "structlog"
 linkify-it-py = "linkify_it_py"
 
 [tool.preen]
-# Fleet exemption (decided 2026-08-18): rmcp is an MCP server whose real gate
-# is its own CI — Python lint/tests plus R integration and Docker scenario
-# tests that canon's reusable-ci matrix cannot express. It stays in py-canon's
-# FLEET for monitoring but does not adopt the copier template or the shared
-# workflow layer. See py-canon docs/fleet-inventory.md.
-skip_checks = ["template", "workflows", "ci-matrix"]
+# R integration, container tests and publication require the custom workflows
+# documented in py-canon's fleet inventory. Docs use the shared builder.
+skip_checks = ["workflows", "ci-matrix"]
 
 [tool.codespell]
 # R package names and the mean absolute percentage error metric.

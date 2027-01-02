@@ -1,6 +1,7 @@
 name: CI
 
 on:
+  workflow_dispatch:
   push:
     branches: [ main, develop ]
   pull_request:
@@ -17,6 +18,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v7
+      with:
+        fetch-depth: 0
 
     - name: Set up Python
       uses: actions/setup-python@v7
@@ -37,6 +40,10 @@ jobs:
       run: |
         uv run ruff check .
         uv run ruff format --check .
+
+    - name: Check package standards with Preen
+      # The unit and container jobs exercise the test suites separately.
+      run: uvx --python 3.14 --from preen==0.17.0 preen check --strict --skip tests
 
     - name: Run Python-only unit tests
       run: |
