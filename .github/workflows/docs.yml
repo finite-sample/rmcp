@@ -29,4 +29,7 @@ jobs:
   docs:
     uses: gojiplus/py-canon/.github/workflows/reusable-docs.yml@v1
     with:
+      # The examples require an initialized R server. Integration tests run
+      # those operations in the R container, outside the HTML builder.
+      run-doctests: false
       deploy: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
