@@ -12,6 +12,7 @@ import asyncio
 import logging
 from collections.abc import Awaitable, Callable
 from contextvars import ContextVar
+from importlib.metadata import metadata
 from pathlib import Path
 from typing import Any
 
@@ -1001,16 +1002,20 @@ class MCPServer:
         """Expose project documentation as static resources."""
         project_root = Path(__file__).resolve().parents[2]
         readme_path = project_root / "README.md"
-        if readme_path.exists():
-            self.resources.register_static_resource(
-                uri="rmcp://docs/readme",
-                name="RMCP README",
-                description="Project overview and setup guidance",
-                mime_type="text/markdown",
-                content_loader=lambda path=readme_path: path.read_text(
-                    encoding="utf-8"
-                ),
-            )
+
+        # Outside the source tree the wheel embeds README.md in its metadata.
+        def readme() -> str:
+            if (project_root / "pyproject.toml").is_file() and readme_path.is_file():
+                return readme_path.read_text(encoding="utf-8")
+            return metadata("rmcp")["Description"]
+
+        self.resources.register_static_resource(
+            uri="rmcp://docs/readme",
+            name="RMCP README",
+            description="Project overview and setup guidance",
+            mime_type="text/markdown",
+            content_loader=readme,
+        )
         examples_dir = project_root / "examples"
         if examples_dir.exists():
             for example_path in examples_dir.glob("*.md"):

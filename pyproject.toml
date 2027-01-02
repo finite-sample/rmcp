@@ -28,7 +28,7 @@ dependencies = [
     "mcp>=2,<3",           # Official MCP SDK (protocol, stdio + Streamable HTTP)
     "psutil>=5.9.4",       # R process management
     "uvicorn>=0.31.1",     # ASGI server for the Streamable HTTP transport
-    "structlog>=23.1.0",   # Structured logging for MCP observability
+    "structlog>=26.1.0",   # Structured logging for MCP observability
     # subprocess module is built-in for Python 3.8+
 ]
 
@@ -37,12 +37,12 @@ dependencies = [
 # These extras carry test/data tooling only; kept for install compatibility.
 http = [
     "httpx>=0.25.1",
-    "pandas>=2.2.3",           # Test Excel file creation
+    "pandas>=2.3.3",           # Test Excel file creation
     "openpyxl>=3.0.4",         # Test Excel support
 ]
 all = [
     "httpx>=0.25.1",
-    "pandas>=2.2.3",           # Test Excel file creation
+    "pandas>=2.3.3",           # Test Excel file creation
     "openpyxl>=3.0.4",         # Test Excel support
 ]
 
@@ -59,7 +59,7 @@ dev = [
     "pyright>=1.1.0",
     # Test scaffolding dependencies (what tests actually import)
     "httpx>=0.25.0",           # For HTTP transport tests
-    "pandas>=1.5.0",           # For Excel test scenario creation
+    "pandas>=2.3.3",           # For Excel test scenario creation
     "openpyxl>=3.0.0",         # For Excel test support
     "numpy>=1.21.0",           # For Docker test validation
 ]
@@ -97,7 +97,9 @@ source-exclude = ["**/.DS_Store"]
 
 # Tool configurations
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+# The shared job has Python only. The R and Docker jobs pass their own
+# test directories explicitly. Run pytest tests/ for all suites locally.
+testpaths = ["tests/unit", "tests/smoke"]
 python_files = ["test_*.py"]
 python_classes = ["Test*"]
 python_functions = ["test_*"]
@@ -217,11 +219,6 @@ DEP004 = ["pytest", "numpy"]           # Dev dependencies in scripts/streamlit
 [tool.deptry.package_module_name_map]
 structlog = "structlog"
 linkify-it-py = "linkify_it_py"
-
-[tool.preen]
-# R integration, container tests and publication require the custom workflows
-# documented in py-canon's fleet inventory. Docs use the shared builder.
-skip_checks = ["workflows", "ci-matrix"]
 
 [tool.codespell]
 # R package names and the mean absolute percentage error metric.

@@ -12,22 +12,33 @@ env:
   IMAGE_NAME: ${{ github.repository }}/rmcp-ci
 
 jobs:
+  ci:
+    uses: gojiplus/py-canon/.github/workflows/reusable-ci.yml@v1
+    permissions:
+      contents: read
+    with:
+      python-versions: '["3.14", "3.15"]'
+      # The shared wheel job passes the full tests/ directory, including
+      # Docker scenarios. Check the installed wheel in python-checks below.
+      run-wheel: false
+      run-preen: true
+
   # Fast Python-only validation (no R required)
   python-checks:
     name: Python Linting & Unit Tests
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v7
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         fetch-depth: 0
 
     - name: Set up Python
-      uses: actions/setup-python@v7
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
       with:
         python-version: "3.14"
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v10.4.2
+      uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       with:
         enable-cache: true
 
@@ -54,19 +65,28 @@ jobs:
         # Run all unit tests (Python-only, schema validation, etc.)
         uv run pytest tests/unit/ -v --tb=short
 
+    - name: Test the installed wheel outside the checkout
+      working-directory: ${{ runner.temp }}
+      run: |
+        uv build --wheel "$GITHUB_WORKSPACE" --out-dir dist
+        uv venv --python 3.14 wheel-env
+        uv pip install --python wheel-env/bin/python dist/*.whl --group "$GITHUB_WORKSPACE/pyproject.toml:dev"
+        wheel-env/bin/python -P -c 'from pathlib import Path; import rmcp, sys; assert Path(rmcp.__file__).is_relative_to(sys.prefix)'
+        wheel-env/bin/python -P -m pytest --import-mode=append -q "$GITHUB_WORKSPACE/tests/unit" "$GITHUB_WORKSPACE/tests/smoke"
+
   windows-vfs:
     name: Windows VFS Tests
     runs-on: windows-latest
     steps:
-    - uses: actions/checkout@v7
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
     - name: Set up Python
-      uses: actions/setup-python@v7
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
       with:
         python-version: "3.14"
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v10.4.2
+      uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       with:
         enable-cache: true
 
@@ -88,7 +108,7 @@ jobs:
       attestations: write
       id-token: write
     outputs:
-      image: ${{ steps.image.outputs.image }}
+      image_hash: ${{ steps.image.outputs.image_hash }}
       production-image: ${{ steps.prod-image.outputs.image }}
       digest: ${{ steps.build.outputs.digest }}
       production-digest: ${{ steps.prod-build.outputs.digest }}
@@ -96,7 +116,7 @@ jobs:
 
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v7
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         fetch-depth: 2  # Need previous commit to check changes
 
@@ -113,7 +133,7 @@ jobs:
         fi
 
         # Always build on main branch pushes (production deployments)
-        if [ "${{ github.event_name }}" = "push" ] && [ "${{ github.ref }}" = "refs/heads/main" ]; then
+        if [ "${{ github.event_name }}" = "push" ] && [ "$GITHUB_REF" = "refs/heads/main" ]; then
           echo "should_build=true" >> "$GITHUB_OUTPUT"
           echo "🔄 Building: Main branch push"
           exit 0
@@ -138,6 +158,8 @@ jobs:
             "Dockerfile"
             "pyproject.toml"
             "uv.lock"
+            "README.md"
+            ".dockerignore"
             "rmcp/"
             ".github/workflows/ci.yml"
           )
@@ -165,17 +187,17 @@ jobs:
 
     - name: Set up QEMU
       if: steps.check-changes.outputs.should_build == 'true'
-      uses: docker/setup-qemu-action@v4.4.0
+      uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
       with:
         platforms: arm64
 
     - name: Set up Docker Buildx
       if: steps.check-changes.outputs.should_build == 'true'
-      uses: docker/setup-buildx-action@v4
+      uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
     - name: Log in to Container Registry
       if: steps.check-changes.outputs.should_build == 'true'
-      uses: docker/login-action@v4
+      uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
       with:
         registry: ${{ env.REGISTRY }}
         username: ${{ github.actor }}
@@ -184,7 +206,7 @@ jobs:
     - name: Extract metadata for development image
       id: meta
       if: steps.check-changes.outputs.should_build == 'true'
-      uses: docker/metadata-action@v6
+      uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
       with:
         images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
         tags: |
@@ -199,7 +221,7 @@ jobs:
     - name: Extract metadata for production image
       id: prod-meta
       if: steps.check-changes.outputs.should_build == 'true'
-      uses: docker/metadata-action@v6
+      uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
       with:
         images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
         tags: |
@@ -212,7 +234,7 @@ jobs:
     - name: Build and push development Docker image
       id: build
       if: steps.check-changes.outputs.should_build == 'true'
-      uses: docker/build-push-action@v7
+      uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
       with:
         context: .
         file: ./Dockerfile
@@ -232,7 +254,7 @@ jobs:
     - name: Build and push production Docker image
       id: prod-build
       if: steps.check-changes.outputs.should_build == 'true'
-      uses: docker/build-push-action@v7
+      uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
       with:
         context: .
         file: ./Dockerfile
@@ -259,7 +281,7 @@ jobs:
 
     - name: Generate artifact attestation for development image
       if: steps.check-changes.outputs.should_build == 'true'
-      uses: actions/attest-build-provenance@v4
+      uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
       with:
         subject-name: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
         subject-digest: ${{ steps.build.outputs.digest }}
@@ -267,33 +289,24 @@ jobs:
 
     - name: Generate artifact attestation for production image
       if: steps.check-changes.outputs.should_build == 'true'
-      uses: actions/attest-build-provenance@v4
+      uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
       with:
         subject-name: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
         subject-digest: ${{ steps.prod-build.outputs.digest }}
         push-to-registry: true
 
-    # `latest` and `production-latest` are only pushed from the default branch,
-    # so pointing PR jobs at them makes them test main's images instead of the
-    # PR's -- false signal in both directions. Use the pr-<n> tags this run
-    # actually pushed.
-    - name: Output image references
+    # Resolve the fallback once so the R job pulls the exact manifest tested.
+    - name: Resolve development image digest
       id: image
       env:
-        PR_NUMBER: ${{ github.event.number }}
+        DIGEST: ${{ steps.build.outputs.digest }}
         SHOULD_BUILD: ${{ steps.check-changes.outputs.should_build }}
       run: |
-        # Prefer this PR's own image, but only when the run actually built and
-        # pushed it -- otherwise the pr-<n> tag does not exist and the pull
-        # fails. Falling back to main's `latest` is the only sensible image for
-        # a PR that changed nothing image-relevant.
-        if [ "${{ github.event_name }}" = "pull_request" ] && [ "$SHOULD_BUILD" = "true" ]; then
-          tag="pr-${PR_NUMBER}"
-        else
-          tag="latest"
+        if [[ "$SHOULD_BUILD" == "false" ]]; then
+          DIGEST=$(docker buildx imagetools inspect "$REGISTRY/$IMAGE_NAME:latest" | awk '/^Digest:/ {print $2}')
         fi
-        echo "image=${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${tag}" >> "$GITHUB_OUTPUT"
-        echo "📌 Development image: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${tag}"
+        [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
+        echo "image_hash=${DIGEST#sha256:}" >> "$GITHUB_OUTPUT"
 
     - name: Output production image reference
       id: prod-image
@@ -323,7 +336,7 @@ jobs:
     needs: [python-checks, docker-build]
     if: github.ref == 'refs/heads/main' || github.event_name == 'pull_request'
     container:
-      image: ${{ needs.docker-build.outputs.image }}
+      image: ghcr.io/${{ github.repository }}/rmcp-ci@sha256:${{ needs.docker-build.outputs.image_hash }}
       credentials:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
@@ -331,7 +344,7 @@ jobs:
 
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v7
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
     - name: Report build optimization status
       run: |
@@ -346,7 +359,7 @@ jobs:
           echo "⚡ Using cached Docker image (no relevant files changed)"
           echo "📈 Build time saved: ~15-20 minutes"
         fi
-        echo "🐳 Container image: ${{ needs.docker-build.outputs.image }}"
+        echo "🐳 Container image: ghcr.io/${{ github.repository }}/rmcp-ci@sha256:${{ needs.docker-build.outputs.image_hash }}"
 
     - name: Setup Python environment in container
       run: |
@@ -530,7 +543,7 @@ jobs:
         echo "::warning::could not install gpg; the Codecov upload proceeds unverified"
 
     - name: Upload coverage to Codecov
-      uses: codecov/codecov-action@v7
+      uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
       with:
         files: ./coverage.xml
         flags: comprehensive
@@ -581,15 +594,15 @@ jobs:
 
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v7
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
     - name: Set up Python
-      uses: actions/setup-python@v7
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
       with:
         python-version: "3.14"
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v10.4.2
+      uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       with:
         enable-cache: true
 
@@ -603,7 +616,7 @@ jobs:
 
     # Authenticate to pull production image built in docker-build job
     - name: Log in to Container Registry
-      uses: docker/login-action@v4
+      uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
       with:
         registry: ${{ env.REGISTRY }}
         username: ${{ github.actor }}
@@ -689,10 +702,10 @@ jobs:
 
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v7
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
     - name: Log in to Container Registry
-      uses: docker/login-action@v4
+      uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
       with:
         registry: ${{ env.REGISTRY }}
         username: ${{ github.actor }}
@@ -750,15 +763,15 @@ jobs:
         python-version: ['3.14', '3.15']
 
     steps:
-    - uses: actions/checkout@v7
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
     - name: Set up Python ${{ matrix.python-version }}
-      uses: actions/setup-python@v7
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
       with:
         python-version: ${{ matrix.python-version }}
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v10.4.2
+      uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       with:
         enable-cache: true
 

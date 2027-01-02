@@ -108,8 +108,7 @@ ENV PYTHONPATH=/workspace \
     VIRTUAL_ENV=/workspace/.venv \
     PATH="/workspace/.venv/bin:$PATH"
 
-COPY pyproject.toml uv.lock LICENSE ./
-RUN echo "# RMCP Development Environment" > README.md
+COPY pyproject.toml uv.lock LICENSE README.md ./
 COPY rmcp/ ./rmcp/
 
 RUN --mount=type=cache,target=/root/.cache/uv,id=uv-development-${TARGETPLATFORM} \
@@ -128,8 +127,7 @@ ENV UV_PROJECT_ENVIRONMENT=/opt/venv \
     UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy
 
-COPY pyproject.toml uv.lock LICENSE ./
-RUN echo "# RMCP Production Build" > README.md
+COPY pyproject.toml uv.lock LICENSE README.md ./
 COPY rmcp/ ./rmcp/
 
 RUN --mount=type=cache,target=/root/.cache/uv,id=uv-production-${TARGETPLATFORM} \

@@ -86,8 +86,7 @@ certs/
 # CI/CD artifacts (large, not needed in runtime)
 .github/
 
-# README and docs (not needed in runtime container)
-README.md
+# The package metadata includes README.md.
 CHANGELOG.md
 examples/
 docs/
