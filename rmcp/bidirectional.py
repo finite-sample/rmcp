@@ -22,12 +22,10 @@ import asyncio
 import json
 import logging
 import uuid
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
+from .core.context import Context  # noqa: TC001
 from .registries.tools import tool
-
-if TYPE_CHECKING:
-    from .core.context import Context
 
 logger = logging.getLogger(__name__)
 

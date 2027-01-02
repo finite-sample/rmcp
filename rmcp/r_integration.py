@@ -28,15 +28,13 @@ import subprocess
 import tempfile
 import time
 import weakref
+from collections.abc import Iterator  # noqa: TC003
 from contextlib import contextmanager
 from pathlib import Path
-from typing import IO, TYPE_CHECKING, Any, NamedTuple
+from typing import IO, Any, NamedTuple
 
 from .config import get_config
 from .logging_config import get_logger, log_r_execution
-
-if TYPE_CHECKING:
-    from collections.abc import Iterator
 
 logger = get_logger(__name__)
 

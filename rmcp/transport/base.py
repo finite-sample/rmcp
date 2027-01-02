@@ -6,10 +6,8 @@ enabling clean composition at the server edge.
 
 import logging
 from abc import ABC, abstractmethod
-from typing import TYPE_CHECKING, Any
-
-if TYPE_CHECKING:
-    from collections.abc import AsyncIterator, Awaitable, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable  # noqa: TC003
+from typing import Any
 
 logger = logging.getLogger(__name__)
 

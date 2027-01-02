@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.14.0] - 2027-01-02
+
+- Require Python 3.14 or later, including in the R and production images.
+  Python 3.13 users can stay on 0.13.0.
+- Require structlog 26.1.0 so structured tracebacks omit local variables.
+  The data extras require pandas 2.3.3 or later.
+- Serve the README from package metadata when running from an installed wheel.
+- Run unit and smoke tests by default. Use `pytest tests/` for the full suite,
+  including R and Docker integration tests.
+
 ## [0.13.0] - 2026-12-19
 
 ### Added
