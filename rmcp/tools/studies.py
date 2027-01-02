@@ -6,13 +6,15 @@ import hashlib
 import json
 import tempfile
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-from ..core.context import Context
 from ..r_assets.loader import get_r_script
 from ..r_integration import execute_r_script_async
 from ..registries.tools import tool
 from ..security.vfs import VFS, VFSFileTooLargeError
+
+if TYPE_CHECKING:
+    from ..core.context import Context
 
 MAX_BUNDLE_BYTES = 16 * 1024 * 1024
 MAX_RESULT_BYTES = 256 * 1024

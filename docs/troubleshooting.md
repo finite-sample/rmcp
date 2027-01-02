@@ -5,19 +5,19 @@ Common issues and solutions for RMCP installation, configuration, and usage.
 ## Installation Issues
 
 ### Python Version Compatibility
-**Issue**: RMCP requires Python 3.13+
+**Issue**: RMCP requires Python 3.14+
 
 **Solution**:
 ```bash
 # Check Python version
 python --version
 
-# Install Python 3.13+ if needed
+# Install Python 3.14+ if needed
 # macOS with Homebrew:
-brew install python@3.13
+brew install python@3.14
 
 # Ubuntu/Debian:
-sudo apt update && sudo apt install python3.13
+sudo apt update && sudo apt install python3.14
 
 # Windows: Download from python.org
 ```

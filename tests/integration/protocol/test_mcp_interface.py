@@ -2,9 +2,8 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
 from shutil import which
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import pytest
 from rmcp.tools.regression import (
@@ -14,6 +13,9 @@ from rmcp.tools.regression import (
 )
 
 from tests.utils import extract_json_content
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 pytestmark = pytest.mark.skipif(
     which("R") is None, reason="R binary is required for MCP integration tests"

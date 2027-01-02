@@ -32,8 +32,10 @@ Examples:
 
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import TYPE_CHECKING
 
-from ..types import CORSOrigin, LogLevel
+if TYPE_CHECKING:
+    from ..types import CORSOrigin, LogLevel
 
 
 @dataclass(slots=True)

@@ -8,13 +8,16 @@ Following the principle: "Ship prompts as workflows."
 """
 
 import logging
-from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any, Protocol
+from typing import TYPE_CHECKING, Any, Protocol
 
-from ..core.context import Context
 from ..core.schemas import SchemaError, validate_schema
 from ._pagination import paginate_items
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from ..core.context import Context
 
 logger = logging.getLogger(__name__)
 

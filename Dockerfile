@@ -24,15 +24,15 @@ RUN --mount=type=cache,target=/var/cache/apt,id=apt-runtime-${TARGETPLATFORM} \
     apt-get clean; \
     rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
 
-# Ubuntu noble's python3 is 3.12, below the package's 3.13 floor, so every
+# Ubuntu noble's python3 is 3.12, below the package's 3.14 floor, so every
 # stage uses a uv-managed CPython from /opt/python instead. It lives in the
 # base stage so the production stage, which copies only /opt/venv, still has
 # the interpreter that venv points at.
 COPY --from=ghcr.io/astral-sh/uv:0.12.0 /uv /uvx /bin/
 ENV UV_PYTHON_INSTALL_DIR=/opt/python \
-    UV_PYTHON=3.13 \
+    UV_PYTHON=3.14 \
     UV_PYTHON_PREFERENCE=only-managed
-RUN uv python install 3.13 && chmod -R a+rX /opt/python
+RUN uv python install 3.14 && chmod -R a+rX /opt/python
 
 RUN echo "options(bspm.enable=TRUE, bspm.quiet=TRUE)" >> /etc/R/Rprofile.site
 

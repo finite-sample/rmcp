@@ -10,10 +10,9 @@ Following the principle: "A single shell centralizes initialization and teardown
 
 import asyncio
 import logging
-from collections.abc import Awaitable, Callable
 from contextvars import ContextVar
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 try:
     from mcp.types import (  # type: ignore
@@ -65,6 +64,9 @@ from ..registries.tools import ToolsRegistry
 from ..security.vfs import VFS
 from ..transport.base import Transport
 from .context import Context, LifespanState, RequestState
+
+if TYPE_CHECKING:
+    from collections.abc import Awaitable, Callable
 
 # Official MCP SDK imports (to be added when SDK is available)
 # from mcp import Server, initialize_server
@@ -170,7 +172,7 @@ class MCPServer:
         cache_root: str | None = None,
         read_only: bool = True,
         **settings: Any,
-    ) -> "MCPServer":
+    ) -> MCPServer:
         """
         Configure server security and operational settings.
 
