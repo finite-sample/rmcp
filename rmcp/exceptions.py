@@ -1,9 +1,7 @@
 """Exception classes for R execution and MCP protocol errors."""
 
-from typing import TYPE_CHECKING, Any
-
-if TYPE_CHECKING:
-    from collections.abc import Sequence
+from collections.abc import Sequence  # noqa: TC003
+from typing import Any
 
 
 class RMCPError(Exception):

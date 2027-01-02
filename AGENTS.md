@@ -60,7 +60,7 @@ uv run ruff format --check .     # Code formatting check
 
 **Complete integration tests (Docker-based):**
 ```bash
-uv run pytest
+uv run pytest tests/
 uv run python scripts/testing/run_e2e_tests.py --docker
 Rscript rmcp/r_assets/run_tests.R
 ```
@@ -151,7 +151,7 @@ Run each check separately and inspect its exit status:
 uv run ruff check .
 uv run ruff format --check .
 uv run pyright
-uv run pytest
+uv run pytest tests/
 Rscript rmcp/r_assets/run_tests.R
 uv run --group docs sphinx-build -W -b html docs /tmp/rmcp-docs
 actionlint
@@ -444,9 +444,9 @@ cd docs/_build/html && python -m http.server 8080
 
 ## Releasing
 
-**The git tag is the version.** `uv-dynamic-versioning` derives it from the
-latest `v*` tag, so there is nothing to bump — `pyproject.toml` carries no
-version number and editing one in is a mistake.
+**The tag must match the version in `pyproject.toml`.** Update
+`project.version`, `CITATION.cff`, the changelog and the lockfile in the release
+commit. The publication workflow checks the wheel version against the tag.
 
 ```bash
 # after the change is merged to main and CI is green
@@ -477,7 +477,7 @@ is keyed to it. Renaming it breaks publishing until the publisher config is
 updated on pypi.org. See py-canon `STANDARD.md` "Legacy publishers".
 
 ## Important Notes
-- Python 3.13+ required
+- Python 3.14+ required
 - R environment provided via Docker (no local R installation needed for development)
 - All R communication uses JSON via subprocess
 - HTTP transport is MCP Streamable HTTP (SDK-managed sessions); bearer auth via RMCP_API_KEY

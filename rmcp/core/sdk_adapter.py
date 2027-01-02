@@ -17,13 +17,12 @@ from typing import TYPE_CHECKING, Any
 
 import mcp.types as types
 from mcp.server.lowlevel import NotificationOptions, Server
+from mcp.server.models import InitializationOptions  # noqa: TC002
 
 from ..logging_config import set_request_id
 from .context import Context
 
 if TYPE_CHECKING:
-    from mcp.server.models import InitializationOptions
-
     from .server import MCPServer
 
 logger = logging.getLogger(__name__)

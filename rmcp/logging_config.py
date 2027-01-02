@@ -20,13 +20,11 @@ import logging
 import logging.config
 import sys
 import uuid
-from typing import TYPE_CHECKING, Any
+from pathlib import Path  # noqa: TC003
+from typing import Any
 
 import structlog
 from structlog.tracebacks import ExceptionDictTransformer
-
-if TYPE_CHECKING:
-    from pathlib import Path
 
 #: Set once per request by ``SDKServerAdapter._create_context``. asyncio copies
 #: the context when a task is created, so every line logged while serving a
