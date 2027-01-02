@@ -14,20 +14,17 @@ import json
 import logging
 import platform
 import sys
+from collections.abc import Awaitable, Callable
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import Any
 from urllib.parse import parse_qs, urlparse
 
+from ..core.context import Context
 from ..r_integration import execute_r_script_async
 from ..security import VFSError
 from ..tools.helpers import load_example
 from ._pagination import paginate_items
 from .tools import MAX_STORED_RESULTS
-
-if TYPE_CHECKING:
-    from collections.abc import Awaitable, Callable
-
-    from ..core.context import Context
 
 logger = logging.getLogger(__name__)
 
