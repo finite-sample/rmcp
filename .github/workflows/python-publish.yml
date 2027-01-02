@@ -1,15 +1,7 @@
 name: Publish to PyPI
 
-# Tag-driven only. There is deliberately no workflow_dispatch: a manual
-# trigger publishes whatever is on the runner, with no gate. Every release
-# before 0.10.0 shipped that way. Releases now come from a v* tag, which
-# comes from main, which CI gates.
-#
-# The filename is load-bearing: the PyPI trusted publisher is keyed to
-# python-publish.yml. See py-canon STANDARD.md "Legacy publishers" -- keeping
-# the legacy name means no pypi.org change is needed. py-canon normally splits
-# build/release into a reusable workflow and leaves only publish here, but that
-# needs cross-workflow artifact passing, so all three jobs are inlined instead.
+# PyPI trusts python-publish.yml and the pypi environment for v* tags.
+# Keep publishing here and create the GitHub release only after PyPI succeeds.
 
 on:
   push:
@@ -20,18 +12,23 @@ permissions:
 
 jobs:
   build:
+    uses: gojiplus/py-canon/.github/workflows/reusable-release.yml@v1
+    permissions:
+      contents: write
+    with:
+      github-release: false
+      # RMCP runs its R and Docker suites in dedicated CI jobs on main.
+      run-tests: false
+
+  verify-wheel:
+    needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-
-      - name: Build distributions
-        run: uv build --no-sources
-
-      - name: Check metadata
-        run: uvx twine check dist/*
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist/
 
       # Prevent a mistagged release from publishing the wrong project version.
       - name: Confirm the built version matches the tag
@@ -53,13 +50,8 @@ jobs:
             exit 1
           fi
 
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: dist
-          path: dist/
-
   publish:
-    needs: build
+    needs: verify-wheel
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: pypi
